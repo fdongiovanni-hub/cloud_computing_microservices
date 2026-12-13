@@ -7,6 +7,6 @@ products = [{"id": 1, "name": "Laptop", "price": 900},
 
 @app.route("/products")
 def get_products():
-    return products
+    return jsonify(products)
 
 app.run(host="0.0.0.0", port=5001)
