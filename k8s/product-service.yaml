@@ -1,0 +1,31 @@
+apiVersion: apps/v1          # versione dell'API per i Deployment (si scrive così, non si cambia)
+kind: Deployment             # tipo di oggetto: "esegui dei pod"
+metadata:
+  name: product-service      # nome di questo Deployment (lo vedi in kubectl get deployments)
+spec:
+  replicas: 1                # quante copie del pod vuoi sempre in esecuzione
+  selector:
+    matchLabels:
+      app: product-service   # "i pod che gestisco io sono quelli con questa etichetta"
+  template:                  # da qui: il modello del pod che Kubernetes deve creare
+    metadata:
+      labels:
+        app: product-service # l'etichetta messa su ogni pod creato (deve coincidere col selector sopra)
+    spec:
+      containers:
+        - name: product-service        # nome del container dentro il pod
+          image: product-service       # l'immagine che hai costruito con docker build -t
+          imagePullPolicy: IfNotPresent # usa l'immagine già presente (caricata con kind load)
+          ports:
+            - containerPort: 5001      # la porta su cui ascolta Flask (solo informativa)
+---
+apiVersion: v1
+kind: Service                # tipo di oggetto: "dai un nome di rete a dei pod"
+metadata:
+  name: product-service      # QUESTO è il nome che gli altri useranno: http://product-service:5001
+spec:
+  selector:
+    app: product-service     # "manda il traffico ai pod con questa etichetta"
+  ports:
+    - port: 5001             # la porta su cui il Service riceve le richieste
+      targetPort: 5001       # la porta del container a cui le gira
